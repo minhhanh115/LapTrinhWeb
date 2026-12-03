@@ -1,0 +1,8 @@
+.env
+nodered/node_modules/
+nodered/.npm/
+nodered/*.backup
+nodered/flows_cred.json
+nodered/.config*
+nodered/.runtime*
+nodered/.sessions*

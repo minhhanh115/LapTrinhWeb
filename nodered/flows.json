@@ -1,0 +1,59 @@
+[
+  {
+    "id": "tab1",
+    "type": "tab",
+    "label": "BTL_API_NguyenMinhHanh",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "n_in",
+    "type": "http in",
+    "z": "tab1",
+    "name": "GET /api/dssv",
+    "url": "/api/dssv",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "n_fn"
+      ]
+    ]
+  },
+  {
+    "id": "n_fn",
+    "type": "function",
+    "z": "tab1",
+    "name": "Xu ly danh sach SV",
+    "func": "// Thuật toán: lọc theo money tối thiểu -> sắp xếp -> đánh số hạng -> phân loại -> thống kê\nconst data = [\n  {name: \"Cốp\",   money: 123},\n  {name: \"David\", money: 456},\n  {name: \"Hạnh\",  money: 789},\n  {name: \"Lan\",   money: 250},\n  {name: \"Minh\",  money: 90},\n  {name: \"Tuấn\",  money: 530}\n];\n\nconst min  = (msg.req.query.min === undefined || msg.req.query.min === \"\") ? 0 : Number(msg.req.query.min);\nconst sort = msg.req.query.sort === \"asc\" ? \"asc\" : \"desc\";\n\nif (isNaN(min) || min < 0) {\n  msg.statusCode = 400;\n  msg.payload = { ok: 0, msg: \"Tham số min không hợp lệ\", dssv: [] };\n  return msg;\n}\n\nlet ds = data.filter(s => s.money >= min);\nds.sort((a, b) => sort === \"asc\" ? a.money - b.money : b.money - a.money);\n\nlet tong = 0;\nds = ds.map((s, i) => {\n  tong += s.money;\n  let level = \"Trung bình\", key = \"TB\";\n  if (s.money >= 500)      { level = \"Giàu\"; key = \"Giau\"; }\n  else if (s.money >= 200) { level = \"Khá\";  key = \"Kha\"; }\n  return { rank: i + 1, name: s.name, money: s.money, level: level, level_key: key };\n});\n\nmsg.statusCode = 200;\nmsg.payload = {\n  ok: 1,\n  msg: \"thành công\",\n  dssv: ds,\n  tong: tong,\n  trung_binh: ds.length ? Math.round(tong / ds.length) : 0\n};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 100,
+    "wires": [
+      [
+        "n_out"
+      ]
+    ]
+  },
+  {
+    "id": "n_out",
+    "type": "http response",
+    "z": "tab1",
+    "name": "Tra JSON",
+    "statusCode": "",
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "x": 600,
+    "y": 100,
+    "wires": []
+  }
+]

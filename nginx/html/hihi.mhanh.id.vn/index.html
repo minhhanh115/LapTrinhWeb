@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website 1 - hihi.mhanh.id.vn</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;justify-content:center;padding:30px 12px;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);color:#2d3748}
+  .card{background:#fff;padding:32px;border-radius:20px;box-shadow:0 15px 35px rgba(0,0,0,.2);max-width:640px;width:100%;height:fit-content}
+  h1{margin:0 0 6px;font-size:1.6em}
+  .info{background:#ebf4ff;border-radius:12px;padding:12px 16px;margin:14px 0;line-height:1.7}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+  input,select{padding:10px;border:1px solid #cbd5e0;border-radius:8px;font-size:15px}
+  button{background:linear-gradient(to right,#667eea,#764ba2);color:#fff;border:0;padding:11px 24px;border-radius:25px;font-weight:bold;cursor:pointer;font-size:15px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #edf2f7}
+  th{background:#4c51bf;color:#fff}
+  .msg{margin:10px 0;font-weight:600}
+  .ok{color:#2f855a}.err{color:#c53030}
+  .bar{height:10px;background:#667eea;border-radius:5px}
+  .Giau{color:#b7791f;font-weight:700}.Kha{color:#2b6cb0;font-weight:700}.TB{color:#718096}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>BÀI TẬP LỚN LẬP TRÌNH WEB</h1>
+  <div class="info">
+    <b>Họ và tên:</b> Nguyễn Minh Hạnh<br>
+    <b>Mã sinh viên:</b> K235480106023<br>
+    <b>Lớp:</b> K59KMT<br>
+    <b>Học phần:</b> Lập trình Web<br>
+    <b>Tên miền:</b> hihi.mhanh.id.vn
+  </div>
+
+  <h3>Gọi API Node-RED: <code>/api/dssv</code></h3>
+  <div class="controls">
+    <label>Số tiền tối thiểu: <input id="min" type="number" value="0" min="0" style="width:100px"></label>
+    <label>Sắp xếp:
+      <select id="sort"><option value="desc">Giảm dần</option><option value="asc">Tăng dần</option></select>
+    </label>
+    <button id="btn">Gọi API</button>
+  </div>
+
+  <div id="msg" class="msg"></div>
+  <div id="result"></div>
+  <details style="margin-top:16px"><summary>Xem JSON thô</summary><pre id="raw" style="white-space:pre-wrap"></pre></details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function goiAPI() {
+  $('msg').className = 'msg'; $('msg').textContent = 'Đang gọi API...';
+  // Đường dẫn tương đối -> cùng domain/https với trang -> không lỗi CORS, không lỗi Mixed Content
+  const url = '/api/dssv?min=' + encodeURIComponent($('min').value) + '&sort=' + $('sort').value;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    $('raw').textContent = JSON.stringify(data, null, 2);
+    if (data.ok !== 1) { $('msg').className = 'msg err'; $('msg').textContent = data.msg; $('result').innerHTML = ''; return; }
+
+    $('msg').className = 'msg ok';
+    $('msg').textContent = data.msg + ' - ' + data.dssv.length + ' sinh viên, tổng: ' + data.tong + ', trung bình: ' + data.trung_binh;
+    const max = Math.max(...data.dssv.map(s => s.money), 1);
+    $('result').innerHTML = '<table><tr><th>#</th><th>Tên</th><th>Money</th><th>Xếp loại</th><th style="width:30%"></th></tr>' +
+      data.dssv.map(s => `<tr><td>${s.rank}</td><td>${s.name}</td><td>${s.money}</td>
+        <td class="${s.level_key}">${s.level}</td><td><div class="bar" style="width:${s.money / max * 100}%"></div></td></tr>`).join('') + '</table>';
+  } catch (e) {
+    $('msg').className = 'msg err'; $('msg').textContent = 'Lỗi gọi API: ' + e.message;
+  }
+}
+$('btn').addEventListener('click', goiAPI);
+goiAPI();
+</script>
+</body>
+</html>
