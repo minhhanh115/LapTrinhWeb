@@ -1,6 +1,5 @@
-# BÀI TẬP LỚN - HỌC PHẦN LẬP TRÌNH WEB
+# BÀI TẬP LỚN -  LẬP TRÌNH WEB
 
-| Thông tin | Chi tiết |
 |---|---|
 | **Họ và tên** | Nguyễn Minh Hạnh |
 | **Mã sinh viên** | `K235480106023` |
